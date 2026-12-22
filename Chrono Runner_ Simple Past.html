@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chrono Runner: Simple Past</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b1330;
+      --neon-cyan: #22d3ee;
+      --neon-magenta: #f472b6;
+      --neon-amber: #fbbf24;
+      --neon-emerald: #34d399;
+      --neon-rose: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #0b1330 0%, #1e1b4b 45%, #0f3a5c 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Custom Cartoon Sci-Fi Buttons */
+    .btn-sci {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-sci:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .btn-sci:active:not(:disabled) {
+      transform: translateY(2px) scale(0.98);
+    }
+    .btn-sci:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 5px 0 #075985, 0 8px 20px rgba(56, 189, 248, 0.35);
+    }
+    .btn-cyan:active:not(:disabled) {
+      box-shadow: 0 2px 0 #075985;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      box-shadow: 0 5px 0 #065f46, 0 8px 20px rgba(52, 211, 153, 0.35);
+    }
+    .btn-emerald:active:not(:disabled) {
+      box-shadow: 0 2px 0 #065f46;
+    }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      box-shadow: 0 5px 0 #92400e, 0 8px 20px rgba(251, 191, 36, 0.35);
+    }
+    .btn-amber:active:not(:disabled) {
+      box-shadow: 0 2px 0 #92400e;
+    }
+
+    .btn-rose {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      box-shadow: 0 5px 0 #9f1239, 0 8px 20px rgba(251, 113, 133, 0.35);
+    }
+    .btn-rose:active:not(:disabled) {
+      box-shadow: 0 2px 0 #9f1239;
+    }
+
+    .btn-slate {
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+      box-shadow: 0 4px 0 #1e293b;
+    }
+
+    /* 3D Flip Card */
+    .flip-perspective {
+      perspective: 1100px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      min-height: 185px;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Heart Animations */
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.35) rotate(-10deg); }
+      60% { transform: scale(0.8) rotate(8deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    .heart-hit {
+      animation: heartPop 0.45s ease-in-out;
+    }
+
+    /* Screen shake on wrong answer */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake-now {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Matching card pulse */
+    @keyframes matchPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    .match-success {
+      animation: matchPulse 0.35s ease;
+    }
+
+    /* Glassy high-contrast card surface */
+    .sci-panel {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(56, 189, 248, 0.38);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.55);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.85);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen select-none">
+
+  <!-- ===================== TOP HUD ===================== -->
+  <header class="w-full sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b-2 border-cyan-400/30 shadow-lg">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand + Hearts -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center shadow-md border border-cyan-200/50">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15 15"></polyline>
+            </svg>
+          </div>
+          <div class="hidden sm:block leading-tight">
+            <div class="font-display font-bold text-base tracking-wide text-cyan-300">CHRONO RUNNER</div>
+            <div class="text-[11px] font-bold text-pink-300 uppercase tracking-wider">Simple Past Tense</div>
+          </div>
+        </div>
+
+        <!-- Energy Hearts -->
+        <div id="heartsContainer" class="flex items-center gap-1.5 bg-slate-900/90 px-2.5 py-1.5 rounded-full border border-rose-400/35" aria-label="Energy Hearts">
+          <!-- Hearts rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Score / Distance / Progress -->
+      <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-extrabold">
+        <div class="bg-slate-900/90 border border-amber-400/40 rounded-full px-3 py-1 flex items-center gap-1.5 text-amber-300">
+          <span>★</span>
+          <span id="hudScore">0</span>
+          <span class="hidden md:inline text-amber-200/80 font-bold">pts</span>
+        </div>
+        <div class="bg-slate-900/90 border border-cyan-400/40 rounded-full px-3 py-1 flex items-center gap-1.5 text-cyan-300">
+          <span>⚡</span>
+          <span id="hudDistance">0m</span>
+        </div>
+        <div class="bg-indigo-950/90 border border-indigo-400/45 rounded-full px-3 py-1 text-indigo-200">
+          <span id="hudProgress">0 / 8</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btnLessonNotes" class="btn-sci btn-slate text-white text-xs sm:text-sm font-bold px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-500/40 flex items-center gap-1.5">
+          <span>📘</span>
+          <span class="hidden sm:inline">Lesson Notes</span>
+        </button>
+        <button id="btnAudioToggle" class="btn-sci btn-cyan text-white text-xs sm:text-sm font-bold px-2.5 sm:px-3 py-1.5 rounded-xl border border-cyan-200/40 flex items-center gap-1.5">
+          <span id="audioIcon">🔊</span>
+          <span id="audioLabel" class="hidden sm:inline">Audio On</span>
+        </button>
+        <button id="btnTeacherMode" class="btn-sci btn-amber text-slate-950 text-xs sm:text-sm font-extrabold px-2.5 sm:px-3 py-1.5 rounded-xl border border-amber-200/60 flex items-center gap-1.5">
+          <span>🛠️</span>
+          <span class="hidden sm:inline">Teacher Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN WORKSPACE ===================== -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-4 flex flex-col gap-3 sm:gap-4">
+
+    <!-- UPPER TRACK: Side-Scrolling Animated Canvas -->
+    <section id="trackWrapper" class="relative w-full h-44 sm:h-56 md:h-64 rounded-3xl overflow-hidden border-2 border-cyan-300/45 shadow-2xl bg-sky-900">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Floating status pill inside canvas -->
+      <div id="trackBanner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full font-display font-bold text-sm sm:text-base tracking-wide opacity-0 transition-opacity duration-300 shadow-xl">
+        JETPACK BOOST!
+      </div>
+
+      <!-- Milestone Badge -->
+      <div class="pointer-events-none absolute bottom-3 left-3 bg-slate-950/75 border border-cyan-300/40 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-extrabold text-cyan-200 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="eraLabel">Era 1: Ancient Timeline</span>
+      </div>
+    </section>
+
+    <!-- LOWER INTERACTIVE DECK (Active during Phase 2) -->
+    <section id="deckSection" class="sci-panel rounded-3xl p-4 sm:p-6 flex flex-col gap-4 min-h-[280px] justify-between">
+      <!-- Challenge Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="challengeTypeBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+            Multiple Choice
+          </span>
+          <span id="challengeTopicBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-pink-500/20 text-pink-200 border border-pink-400/35">
+            Verbal Formula
+          </span>
+        </div>
+        <div class="text-xs font-bold text-slate-300" id="challengeHintTop">Answer correctly to boost through the Time Portal!</div>
+      </div>
+
+      <!-- Dynamic Challenge Body -->
+      <div id="challengeBody" class="flex-1 flex flex-col justify-center gap-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Feedback Bar -->
+      <div id="feedbackBar" class="hidden rounded-2xl p-3 sm:p-4 border-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-2.5">
+          <span id="feedbackIcon" class="text-2xl leading-none">✨</span>
+          <div>
+            <div id="feedbackTitle" class="font-display font-bold text-base sm:text-lg leading-tight">Correct!</div>
+            <div id="feedbackText" class="text-xs sm:text-sm font-semibold opacity-95 mt-0.5">Explanation text here.</div>
+          </div>
+        </div>
+        <button id="btnNextChallenge" class="btn-sci btn-emerald text-white font-display font-bold text-sm sm:text-base px-5 py-2.5 rounded-xl whitespace-nowrap self-end sm:self-center">
+          Next Portal →
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== PHASE 1: TIME-TRAVEL MANUAL MODAL ===================== -->
+  <div id="manualModal" class="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md">
+    <div class="sci-panel w-full max-w-3xl rounded-3xl p-5 sm:p-7 flex flex-col gap-5 max-h-[92vh] overflow-y-auto relative">
+      <!-- Close button (only shown when opened via 'Lesson Notes' mid-game) -->
+      <button id="btnCloseManual" class="hidden absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center justify-center border border-slate-600">
+        ✕
+      </button>
+
+      <!-- Header -->
+      <div class="text-center pr-6 sm:pr-0">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-extrabold uppercase tracking-wider mb-2">
+          <span>🚀</span> Pre-Game Briefing
+        </div>
+        <h1 class="font-display font-bold text-2xl sm:text-4xl text-white tracking-tight">
+          Time-Travel Manual
+        </h1>
+        <p class="text-slate-300 text-xs sm:text-sm font-semibold mt-1">
+          Swipe or click through the 3 chrono-cards to master <span class="text-amber-300">Simple Past Tense</span> before launch!
+        </p>
+      </div>
+
+      <!-- Card Viewport (Swipeable) -->
+      <div id="manualCardViewport" class="relative overflow-hidden rounded-2xl border-2 border-indigo-400/40 bg-gradient-to-br from-slate-900 via-indigo-950/85 to-slate-900 p-5 sm:p-6 min-h-[250px] flex flex-col justify-between shadow-inner">
+        <div id="manualCardContent" class="transition-all duration-300">
+          <!-- Card content injected by JS -->
+        </div>
+      </div>
+
+      <!-- Navigation Dots + Prev / Next -->
+      <div class="flex items-center justify-between gap-3">
+        <button id="btnManualPrev" class="btn-sci btn-slate text-white font-bold text-sm px-4 py-2 rounded-xl border border-slate-500/40">
+          ← Prev
+        </button>
+
+        <div id="manualDots" class="flex items-center gap-2.5">
+          <!-- Dots injected by JS -->
+        </div>
+
+        <button id="btnManualNext" class="btn-sci btn-cyan text-white font-bold text-sm px-4 py-2 rounded-xl border border-cyan-200/40">
+          Next →
+        </button>
+      </div>
+
+      <!-- Launch Mission Button -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+        <button id="btnLaunchMission" class="btn-sci btn-emerald w-full sm:w-auto text-white font-display font-bold text-lg px-9 py-3.5 rounded-2xl border-2 border-emerald-200/60 flex items-center justify-center gap-2.5">
+          <span>🚀</span>
+          <span id="launchBtnLabel">Launch Mission</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MISSION COMPLETE / FAILED OVERLAY ===================== -->
+  <div id="endModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="sci-panel w-full max-w-md rounded-3xl p-6 sm:p-8 text-center flex flex-col items-center gap-4">
+      <div id="endEmoji" class="text-6xl">🏆</div>
+      <h2 id="endTitle" class="font-display font-bold text-3xl text-amber-300">Mission Accomplished!</h2>
+      <p id="endSubtitle" class="text-slate-200 text-sm font-semibold">You navigated every time portal like a Chrono Master!</p>
+
+      <div class="w-full grid grid-cols-3 gap-2.5 my-1">
+        <div class="bg-slate-900/90 border border-amber-400/35 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-amber-200/80 uppercase">Score</div>
+          <div id="endScore" class="font-display font-bold text-xl text-amber-300">0</div>
+        </div>
+        <div class="bg-slate-900/90 border border-cyan-400/35 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-cyan-200/80 uppercase">Distance</div>
+          <div id="endDistance" class="font-display font-bold text-xl text-cyan-300">0m</div>
+        </div>
+        <div class="bg-slate-900/90 border border-emerald-400/35 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-emerald-200/80 uppercase">Accuracy</div>
+          <div id="endAccuracy" class="font-display font-bold text-xl text-emerald-300">0%</div>
+        </div>
+      </div>
+
+      <div class="w-full flex flex-col sm:flex-row gap-2.5 mt-2">
+        <button id="btnReviewNotesEnd" class="btn-sci btn-slate flex-1 text-white font-bold text-sm py-3 rounded-xl border border-slate-500/40">
+          📘 Lesson Notes
+        </button>
+        <button id="btnRestartMission" class="btn-sci btn-emerald flex-1 text-white font-display font-bold text-base py-3 rounded-xl border border-emerald-200/50">
+          🔄 Play Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PHASE 3: TEACHER MODE PANEL ===================== -->
+  <div id="teacherModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md">
+    <div class="sci-panel w-full max-w-4xl rounded-3xl flex flex-col max-h-[92vh] overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 py-4 bg-slate-900/90 border-b border-cyan-400/30 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-amber-300 flex items-center gap-2">
+            <span>🛠️</span> Teacher Mode Editor
+          </h2>
+          <p class="text-xs text-slate-300 font-semibold">Customize the 3 Time-Travel Manual cards and manage quiz challenges in real time.</p>
+        </div>
+        <button id="btnCloseTeacher" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-600">
+          ✕
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-5 pt-3 flex gap-2 border-b border-slate-800 bg-slate-900/50">
+        <button id="tabLessonCards" class="px-4 py-2 rounded-t-xl font-bold text-sm bg-cyan-500/20 text-cyan-300 border-b-2 border-cyan-400">
+          1. Lesson Cards (3)
+        </button>
+        <button id="tabQuizQuestions" class="px-4 py-2 rounded-t-xl font-bold text-sm text-slate-400 hover:text-white border-b-2 border-transparent">
+          2. Quiz Challenges (<span id="teacherQCount">8</span>)
+        </button>
+      </div>
+
+      <!-- Scrollable Editor Body -->
+      <div class="p-5 overflow-y-auto flex-1 flex flex-col gap-5">
+        <!-- Lesson Cards Editor -->
+        <div id="teacherLessonEditor" class="flex flex-col gap-4">
+          <!-- Generated by JS -->
+        </div>
+
+        <!-- Quiz Questions Editor -->
+        <div id="teacherQuizEditor" class="hidden flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 border border-emerald-400/30 rounded-2xl p-3.5">
+            <div>
+              <div class="font-bold text-emerald-300 text-sm">Add New Multiple Choice Challenge</div>
+              <div class="text-xs text-slate-300">New questions are automatically mixed into the game deck.</div>
+            </div>
+            <button id="btnAddQuestion" class="btn-sci btn-emerald text-white font-bold text-sm px-4 py-2 rounded-xl">
+              + Add Question
+            </button>
+          </div>
+          <div id="teacherQuestionList" class="flex flex-col gap-3">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3.5 bg-slate-900/95 border-t border-cyan-400/25 flex flex-wrap items-center justify-between gap-2">
+        <button id="btnResetDefaults" class="btn-sci btn-rose text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">
+          Reset Defaults
+        </button>
+        <div class="flex items-center gap-2">
+          <span id="teacherToast" class="text-xs font-bold text-emerald-300 opacity-0 transition-opacity">Saved!</span>
+          <button id="btnSaveTeacher" class="btn-sci btn-emerald text-white font-display font-bold text-sm sm:text-base px-6 py-2.5 rounded-xl">
+            💾 Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== APPLICATION SCRIPT ===================== -->
+  <script>
+    /*************************************************************************
+     * 1. DEFAULT DATA (Lesson Cards & Mixed Simple Past Challenges)
+     *************************************************************************/
+    const STORAGE_KEY = 'chrono_runner_simple_past_v1';
+
+    const DEFAULT_LESSONS = [
+      {
+        id: 'card-1',
+        badge: 'Card 1 · Description',
+        title: 'What is Simple Past Tense?',
+        summary: 'We use the Simple Past Tense to talk about actions or events that started and FINISHED at a specific time in the past.',
+        signals: 'yesterday • ago (2 days ago) • last week / last month • in 2020 • this morning',
+        examples: [
+          'I visited the science museum yesterday.',
+          'They watched a sci-fi movie last night.',
+          'She built a robot two weeks ago.'
+        ]
+      },
+      {
+        id: 'card-2',
+        badge: 'Card 2 · Verbal Formula',
+        title: 'Action Verbs (V2 & Did)',
+        summary: 'Use Verb 2 (Past form) ONLY in positive sentences. When using "did" or "did not", the main verb returns to Verb 1 (base form)!',
+        signals: '(+) S + V2   |   (-) S + did not + V1   |   (?) Did + S + V1?',
+        examples: [
+          '(+) He went to Bali last month.',
+          '(-) He did not go to Bali last month.',
+          '(?) Did he go to Bali last month?'
+        ]
+      },
+      {
+        id: 'card-3',
+        badge: 'Card 3 · Nominal (Was / Were)',
+        title: 'Using "Was" and "Were"',
+        summary: 'When there is no action verb (adjectives, nouns, or places), use was or were as the past form of "to be".',
+        signals: 'I / He / She / It → was   |   You / We / They → were',
+        examples: [
+          '(+) I was excited about the time machine.',
+          '(-) They were not at school yesterday.',
+          '(?) Was she happy last week?'
+        ]
+      }
+    ];
+
+    const DEFAULT_QUESTIONS = [
+      {
+        id: 'q1',
+        type: 'mcq',
+        topic: 'Verbal Formula',
+        prompt: 'Yesterday, Maya _____ her glowing time portal key in the lab.',
+        options: ['find', 'finds', 'found', 'finding'],
+        answerIndex: 2,
+        explanation: 'Positive Simple Past uses V2! "found" is the irregular past form of "find".'
+      },
+      {
+        id: 'q2',
+        type: 'mcq',
+        topic: 'Verbal Formula',
+        prompt: 'They did not _____ the dinosaur era because the portal jammed.',
+        options: ['visited', 'visit', 'visiting', 'visits'],
+        answerIndex: 1,
+        explanation: 'After "did not" (didn\'t), always use Verb 1 (base form): "did not visit".'
+      },
+      {
+        id: 'q3',
+        type: 'mcq',
+        topic: 'Nominal (Was / Were)',
+        prompt: 'The astronauts _____ very calm during the jump to 2099.',
+        options: ['was', 'were', 'is', 'did'],
+        answerIndex: 1,
+        explanation: '"The astronauts" is plural (they), so we use "were".'
+      },
+      {
+        id: 'q4',
+        type: 'mcq',
+        topic: 'Time Signals',
+        prompt: 'Which sentence correctly uses a Simple Past time signal?',
+        options: [
+          'She fixes the jetpack tomorrow.',
+          'She fixed the jetpack two hours ago.',
+          'She is fixing the jetpack right now.',
+          'She will fix the jetpack last week.'
+        ],
+        answerIndex: 1,
+        explanation: '"two hours ago" signals a finished past time, matching the V2 verb "fixed".'
+      },
+      {
+        id: 'q5',
+        type: 'mcq',
+        topic: 'Verbal Formula',
+        prompt: '_____ you see the floating city in the year 3000?',
+        options: ['Do', 'Was', 'Did', 'Were'],
+        answerIndex: 2,
+        explanation: 'Yes/No questions with an action verb ("see" = V1) start with "Did".'
+      },
+      {
+        id: 'q6',
+        type: 'flashcard',
+        topic: 'Nominal (Was / Were)',
+        prompt: 'Fill in the blank: "I _____ tired after running across three centuries."',
+        hint: 'Subject is "I" + adjective "tired" (no action verb).',
+        backAnswer: 'was',
+        backRule: 'Nominal Rule: Use "was" for I, He, She, It. → "I was tired..."',
+        options: ['was', 'were'],
+        answerIndex: 0
+      },
+      {
+        id: 'q7',
+        type: 'matching',
+        topic: 'Verbal Formula',
+        prompt: 'Match each Base Verb (V1) to its correct Simple Past form (V2)!',
+        pairs: [
+          { left: 'go', right: 'went' },
+          { left: 'write', right: 'wrote' },
+          { left: 'buy', right: 'bought' }
+        ],
+        explanation: 'Irregular verbs change spelling in V2: go → went, write → wrote, buy → bought.'
+      },
+      {
+        id: 'q8',
+        type: 'matching',
+        topic: 'Nominal (Was / Were)',
+        prompt: 'Match each subject/prompt to its correct Simple Past form!',
+        pairs: [
+          { left: 'She ___ happy', right: 'was' },
+          { left: 'We ___ ready', right: 'were' },
+          { left: 'He didn\'t ___', right: 'run (V1)' }
+        ],
+        explanation: 'She → was, We → were, and after "didn\'t" always use Verb 1 (run).'
+      }
+    ];
+
+    /*************************************************************************
+     * 2. WEB AUDIO API SYNTHESIZER (Music Loop + SFX, no external files)
+     *************************************************************************/
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.musicInterval = null;
+        this.step = 0;
+        this.isMusicPlaying = false;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (!this.enabled) {
+          this.stopMusic();
+        } else if (gameState.started && !gameState.ended) {
+          this.startMusic();
+        }
+        return this.enabled;
+      }
+
+      playTone(freq, duration, type = 'triangle', gainVal = 0.08, delay = 0) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      startMusic() {
+        if (!this.enabled || this.isMusicPlaying) return;
+        this.unlock();
+        this.isMusicPlaying = true;
+        // Upbeat sci-fi adventure arpeggio loop (C major / A minor bright vibe)
+        const melody = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 349.23, 440.00, 587.33, 440.00, 349.23, 261.63, 329.63, 392.00, 493.88];
+        const bass = [130.81, 130.81, 110.00, 110.00, 146.83, 146.83, 196.00, 196.00];
+
+        this.musicInterval = setInterval(() => {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+          const mFreq = melody[this.step % melody.length];
+          this.playTone(mFreq, 0.16, 'triangle', 0.025);
+          if (this.step % 2 === 0) {
+            const bFreq = bass[Math.floor(this.step / 2) % bass.length];
+            this.playTone(bFreq, 0.24, 'sine', 0.032);
+          }
+          this.step++;
+        }, 210);
+      }
+
+      stopMusic() {
+        this.isMusicPlaying = false;
+        if (this.musicInterval) {
+          clearInterval(this.musicInterval);
+          this.musicInterval = null;
+        }
+      }
+
+      sfxClick() {
+        this.unlock();
+        this.playTone(620, 0.06, 'sine', 0.07);
+      }
+
+      sfxFlip() {
+        this.unlock();
+        this.playTone(420, 0.07, 'triangle', 0.07);
+        this.playTone(680, 0.08, 'triangle', 0.06, 0.05);
+      }
+
+      sfxMatch() {
+        this.unlock();
+        this.playTone(523.25, 0.11, 'sine', 0.09);
+        this.playTone(659.25, 0.14, 'sine', 0.09, 0.07);
+      }
+
+      sfxBoost() {
+        this.unlock();
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.38);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.48);
+
+        // Chime over boost
+        this.playTone(523.25, 0.15, 'triangle', 0.09, 0.08);
+        this.playTone(659.25, 0.18, 'triangle', 0.09, 0.17);
+        this.playTone(783.99, 0.25, 'triangle', 0.1, 0.26);
+      }
+
+      sfxHit() {
+        this.unlock();
+        if (!this.enabled || !this.ctx) return;
+        this.playTone(170, 0.18, 'square', 0.08);
+        this.playTone(115, 0.24, 'sawtooth', 0.08, 0.09);
+      }
+
+      sfxVictory() {
+        this.unlock();
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, idx) => this.playTone(n, 0.28, 'triangle', 0.11, idx * 0.12));
+      }
+
+      sfxFail() {
+        this.unlock();
+        const notes = [330, 293.66, 246.94, 196];
+        notes.forEach((n, idx) => this.playTone(n, 0.25, 'sawtooth', 0.07, idx * 0.14));
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    /*************************************************************************
+     * 3. STATE MANAGEMENT & PERSISTENCE
+     *************************************************************************/
+    function loadContent() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.lessons) && parsed.lessons.length === 3 && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load saved data:', e);
+      }
+      return {
+        lessons: JSON.parse(JSON.stringify(DEFAULT_LESSONS)),
+        questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS))
+      };
+    }
+
+    function saveContent() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lessons: appData.lessons,
+          questions: appData.questions
+        }));
+      } catch (e) {
+        console.warn('Could not save data:', e);
+      }
+    }
+
+    let appData = loadContent();
+
+    const gameState = {
+      started: false,
+      ended: false,
+      hearts: 3,
+      maxHearts: 3,
+      score: 0,
+      distance: 0,
+      deck: [],
+      currentIndex: 0,
+      correctCount: 0,
+      totalAttempts: 0,
+      locked: false,
+      manualIndex: 0,
+      // matching state
+      matchSelectedLeft: null,
+      matchSelectedRight: null,
+      matchSolvedPairs: new Set()
+    };
+
+    const ERAS = [
+      'Era 1: Ancient Timeline',
+      'Era 2: Clockwork Metropolis',
+      'Era 3: Neon Skybridge',
+      'Era 4: Quantum Horizon'
+    ];
+
+    /*************************************************************************
+     * 4. SIDE-SCROLLING 2D CANVAS ENGINE
+     *************************************************************************/
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const anim = {
+      scrollX: 0,
+      speed: 1.6,
+      targetSpeed: 1.6,
+      boostTimer: 0,
+      hitTimer: 0,
+      portalX: -200,
+      portalActive: false,
+      barrierX: -200,
+      barrierActive: false,
+      particles: [],
+      stars: [],
+      clouds: [],
+      time: 0
+    };
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(150, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      anim.w = rect.width;
+      anim.h = rect.height;
+
+      if (anim.stars.length === 0) {
+        for (let i = 0; i < 42; i++) {
+          anim.stars.push({
+            x: Math.random() * anim.w,
+            y: Math.random() * anim.h * 0.6,
+            r: Math.random() * 2 + 0.8,
+            p: Math.random() * Math.PI * 2
+          });
+        }
+        for (let i = 0; i < 5; i++) {
+          anim.clouds.push({
+            x: Math.random() * anim.w,
+            y: 26 + Math.random() * (anim.h * 0.35),
+            s: 0.7 + Math.random() * 0.55
+          });
+        }
+      }
+    }
+
+    function triggerBoostAnimation() {
+      anim.boostTimer = 1.25;
+      anim.targetSpeed = 9.5;
+      anim.portalActive = true;
+      anim.portalX = anim.w * 0.68;
+      showTrackBanner('⚡ JETPACK BOOST! +100 pts', 'bg-emerald-500 text-white border-2 border-emerald-200');
+      for (let i = 0; i < 22; i++) {
+        anim.particles.push({
+          x: anim.w * 0.22 - 14,
+          y: anim.h * 0.63 + (Math.random() - 0.5) * 18,
+          vx: -4 - Math.random() * 6,
+          vy: (Math.random() - 0.5) * 3.5,
+          life: 1,
+          color: i % 2 === 0 ? '#22d3ee' : '#fbbf24',
+          size: 4 + Math.random() * 5
+        });
+      }
+    }
+
+    function triggerHitAnimation() {
+      anim.hitTimer = 0.75;
+      anim.barrierActive = true;
+      anim.barrierX = anim.w * 0.42;
+      const wrapper = document.getElementById('trackWrapper');
+      wrapper.classList.remove('shake-now');
+      void wrapper.offsetWidth;
+      wrapper.classList.add('shake-now');
+      showTrackBanner('🛡️ SHIELD HIT! -1 Heart', 'bg-rose-500 text-white border-2 border-rose-200');
+    }
+
+    let bannerTimeout = null;
+    function showTrackBanner(text, classes) {
+      const banner = document.getElementById('trackBanner');
+      banner.textContent = text;
+      banner.className = `pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full font-display font-bold text-sm sm:text-base tracking-wide transition-opacity duration-300 shadow-xl opacity-100 ${classes}`;
+      if (bannerTimeout) clearTimeout(bannerTimeout);
+      bannerTimeout = setTimeout(() => {
+        banner.classList.remove('opacity-100');
+        banner.classList.add('opacity-0');
+      }, 1250);
+    }
+
+    function drawRunner(x, y, boosting, hit) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Shield flash on wrong answer
+      if (hit) {
+        ctx.beginPath();
+        ctx.arc(0, -18, 36, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.35)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fb7185';
+        ctx.stroke();
+      }
+
+      // Jetpack flame
+      const flameLen = boosting ? 28 + Math.random() * 14 : 11 + Math.random() * 5;
+      ctx.fillStyle = boosting ? '#38bdf8' : '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(-18, -22);
+      ctx.lineTo(-18 - flameLen, -14);
+      ctx.lineTo(-18, -6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.moveTo(-18, -19);
+      ctx.lineTo(-18 - flameLen * 0.55, -14);
+      ctx.lineTo(-18, -9);
+      ctx.closePath();
+      ctx.fill();
+
+      // Jetpack body
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-21, -28, 12, 24, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Legs (running tilt)
+      const tilt = boosting ? 0.24 : 0.08;
+      ctx.rotate(tilt);
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      const legSwing = Math.sin(anim.time * (boosting ? 18 : 7)) * 7;
+      ctx.beginPath();
+      ctx.moveTo(-4, -4);
+      ctx.lineTo(-8 - legSwing, 12);
+      ctx.moveTo(4, -4);
+      ctx.lineTo(8 + legSwing, 12);
+      ctx.stroke();
+
+      // Torso suit
+      ctx.fillStyle = '#0ea5e9';
+      ctx.strokeStyle = '#bae6fd';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-10, -28, 20, 26, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // Chest core badge
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(0, -16, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Helmet
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, -40, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Visor
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(-4, -46, 15, 11, 5);
+      ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.roundRect(1, -44, 6, 4, 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawPortal(x, y, h) {
+      ctx.save();
+      ctx.translate(x, y);
+      const pulse = 1 + Math.sin(anim.time * 12) * 0.08;
+      ctx.scale(pulse, pulse);
+
+      // Outer glow
+      const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, h * 0.55);
+      grad.addColorStop(0, 'rgba(34, 211, 238, 0.95)');
+      grad.addColorStop(0.5, 'rgba(168, 85, 247, 0.65)');
+      grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 34, h * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Neon ring
+      ctx.strokeStyle = '#67e8f9';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 18, h * 0.36, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function animate() {
+      anim.time += 0.016;
+      const w = anim.w || 800;
+      const h = anim.h || 220;
+
+      // Update timers & speed
+      if (anim.boostTimer > 0) {
+        anim.boostTimer -= 0.016;
+        if (anim.boostTimer <= 0) anim.targetSpeed = 1.6;
+      }
+      if (anim.hitTimer > 0) anim.hitTimer -= 0.016;
+      anim.speed += (anim.targetSpeed - anim.speed) * 0.08;
+      anim.scrollX += anim.speed;
+
+      // Sky Gradient
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#0f172a');
+      sky.addColorStop(0.55, '#1e3a8a');
+      sky.addColorStop(1, '#0891b2');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Stars
+      for (const s of anim.stars) {
+        s.x -= anim.speed * 0.12;
+        if (s.x < -5) s.x = w + 5;
+        ctx.fillStyle = `rgba(255,255,255,${0.4 + 0.4 * Math.sin(anim.time * 3 + s.p)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Glowing Planet
+      ctx.fillStyle = '#f472b6';
+      ctx.beginPath();
+      ctx.arc(w * 0.82, h * 0.25, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(253, 186, 116, 0.7)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(w * 0.82, h * 0.25, 36, 8, -0.22, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Parallax Floating Clouds/Islands
+      for (const c of anim.clouds) {
+        c.x -= anim.speed * 0.32 * c.s;
+        if (c.x < -90) c.x = w + 90;
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
+        ctx.beginPath();
+        ctx.roundRect(c.x, c.y, 70 * c.s, 18 * c.s, 10);
+        ctx.fill();
+      }
+
+      // Distant futuristic skyline
+      const trackY = h * 0.76;
+      ctx.fillStyle = '#172554';
+      const bWidth = 56;
+      const offsetB = -(anim.scrollX * 0.45) % bWidth;
+      for (let x = offsetB - bWidth; x < w + bWidth; x += bWidth) {
+        const idx = Math.floor((x - offsetB + anim.scrollX * 0.45) / bWidth);
+        const bh = 30 + ((Math.abs(idx * 37) % 5) * 14);
+        ctx.fillRect(x, trackY - bh, bWidth - 8, bh);
+        // Tiny neon windows
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.fillRect(x + 8, trackY - bh + 8, 8, 6);
+        ctx.fillRect(x + 24, trackY - bh + 18, 8, 6);
+        ctx.fillStyle = '#172554';
+      }
+
+      // Sci-Fi Track Surface
+      const trackGrad = ctx.createLinearGradient(0, trackY, 0, h);
+      trackGrad.addColorStop(0, '#0ea5e9');
+      trackGrad.addColorStop(0.18, '#1e293b');
+      trackGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = trackGrad;
+      ctx.fillRect(0, trackY, w, h - trackY);
+
+      // Moving Neon Stripes on Track
+      const stripeW = 48;
+      const stripeOffset = -(anim.scrollX * 1.45) % stripeW;
+      ctx.fillStyle = '#38bdf8';
+      for (let x = stripeOffset - stripeW; x < w + stripeW; x += stripeW) {
+        ctx.fillRect(x, trackY + 10, 22, 4);
+      }
+
+      // Active Time Portal
+      if (anim.portalActive) {
+        anim.portalX -= anim.speed * 1.5;
+        drawPortal(anim.portalX, trackY - 46, 105);
+        if (anim.portalX < -60) anim.portalActive = false;
+      }
+
+      // Active Obstacle Barrier on Wrong Answer
+      if (anim.barrierActive) {
+        anim.barrierX -= anim.speed * 1.3;
+        ctx.fillStyle = '#f43f5e';
+        ctx.strokeStyle = '#fecdd3';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(anim.barrierX - 10, trackY - 56, 20, 56, 6);
+        ctx.fill();
+        ctx.stroke();
+        if (anim.barrierX < -40) anim.barrierActive = false;
+      }
+
+      // Particles
+      for (let i = anim.particles.length - 1; i >= 0; i--) {
+        const p = anim.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.03;
+        if (p.life <= 0) {
+          anim.particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Runner Character
+      const bob = Math.sin(anim.time * 6.5) * 4;
+      drawRunner(w * 0.22, trackY - 12 + bob, anim.boostTimer > 0, anim.hitTimer > 0);
+
+      requestAnimationFrame(animate);
+    }
+
+    /*************************************************************************
+     * 5. HUD & UI HELPERS
+     *************************************************************************/
+    function renderHearts(animateHit = false) {
+      const container = document.getElementById('heartsContainer');
+      container.innerHTML = '';
+      for (let i = 0; i < gameState.maxHearts; i++) {
+        const active = i < gameState.hearts;
+        const span = document.createElement('span');
+        span.className = `text-lg sm:text-xl leading-none transition-all duration-300 ${active ? '' : 'opacity-25 grayscale'} ${animateHit && i === gameState.hearts ? 'heart-hit' : ''}`;
+        span.textContent = active ? '❤️' : '🖤';
+        container.appendChild(span);
+      }
+    }
+
+    function updateHUD() {
+      document.getElementById('hudScore').textContent = gameState.score;
+      document.getElementById('hudDistance').textContent = `${gameState.distance}m`;
+      const total = Math.max(gameState.deck.length, 1);
+      const shown = Math.min(gameState.currentIndex + (gameState.ended ? 0 : 1), total);
+      document.getElementById('hudProgress').textContent = gameState.started ? `${shown} / ${total}` : `0 / ${total}`;
+
+      const eraIdx = Math.min(Math.floor((gameState.currentIndex / total) * ERAS.length), ERAS.length - 1);
+      document.getElementById('eraLabel').textContent = ERAS[eraIdx];
+    }
+
+    /*************************************************************************
+     * 6. PHASE 1: TIME-TRAVEL MANUAL (3 Swipeable Cards)
+     *************************************************************************/
+    function renderManualCard() {
+      const card = appData.lessons[gameState.manualIndex] || appData.lessons[0];
+      const content = document.getElementById('manualCardContent');
+
+      const examplesHtml = (card.examples || []).map(ex => `
+        <li class="flex items-start gap-2 bg-slate-950/60 border border-cyan-400/20 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-100">
+          <span class="text-cyan-300 mt-0.5">✦</span>
+          <span>${escapeHtml(ex)}</span>
+        </li>
+      `).join('');
+
+      content.innerHTML = `
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-pink-500/25 border border-pink-400/40 text-pink-200 text-xs font-extrabold uppercase tracking-wider">
+              ${escapeHtml(card.badge || `Card ${gameState.manualIndex + 1}`)}
+            </span>
+            <span class="text-xs font-bold text-slate-400">${gameState.manualIndex + 1} / ${appData.lessons.length}</span>
+          </div>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-cyan-300">${escapeHtml(card.title)}</h2>
+          <p class="text-slate-100 text-sm sm:text-base font-semibold leading-relaxed">${escapeHtml(card.summary)}</p>
+          <div class="bg-amber-400/15 border border-amber-300/40 rounded-xl px-3.5 py-2 text-amber-200 text-xs sm:text-sm font-extrabold">
+            ${escapeHtml(card.signals)}
+          </div>
+          <ul class="grid grid-cols-1 gap-2 mt-1">
+            ${examplesHtml}
+          </ul>
+        </div>
+      `;
+
+      // Dots
+      const dots = document.getElementById('manualDots');
+      dots.innerHTML = appData.lessons.map((_, idx) => `
+        <button data-dot="${idx}" class="h-3 rounded-full transition-all ${idx === gameState.manualIndex ? 'w-8 bg-cyan-400' : 'w-3 bg-slate-600 hover:bg-slate-400'}" aria-label="Card ${idx + 1}"></button>
+      `).join('');
+      dots.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.sfxClick();
+          gameState.manualIndex = Number(btn.dataset.dot);
+          renderManualCard();
+        });
+      });
+
+      document.getElementById('btnManualPrev').disabled = gameState.manualIndex === 0;
+      document.getElementById('btnManualNext').disabled = gameState.manualIndex === appData.lessons.length - 1;
+    }
+
+    function openManual(isMidGame = false) {
+      gameState.manualIndex = 0;
+      renderManualCard();
+      document.getElementById('manualModal').classList.remove('hidden');
+      const closeBtn = document.getElementById('btnCloseManual');
+      const launchLabel = document.getElementById('launchBtnLabel');
+      if (isMidGame) {
+        closeBtn.classList.remove('hidden');
+        launchLabel.textContent = 'Resume Mission';
+      } else {
+        closeBtn.classList.add('hidden');
+        launchLabel.textContent = 'Launch Mission';
+      }
+    }
+
+    // Touch swipe support for Manual
+    let touchStartX = 0;
+    const viewport = document.getElementById('manualCardViewport');
+    viewport.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    viewport.addEventListener('touchend', e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (diff < -45 && gameState.manualIndex < appData.lessons.length - 1) {
+        gameState.manualIndex++;
+        sfx.sfxClick();
+        renderManualCard();
+      } else if (diff > 45 && gameState.manualIndex > 0) {
+        gameState.manualIndex--;
+        sfx.sfxClick();
+        renderManualCard();
+      }
+    }, { passive: true });
+
+    /*************************************************************************
+     * 7. PHASE 2: SHUFFLED CHALLENGE ENGINE
+     *************************************************************************/
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startMission() {
+      sfx.unlock();
+      sfx.sfxBoost();
+      document.getElementById('manualModal').classList.add('hidden');
+      document.getElementById('endModal').classList.add('hidden');
+
+      gameState.started = true;
+      gameState.ended = false;
+      gameState.hearts = gameState.maxHearts;
+      gameState.score = 0;
+      gameState.distance = 0;
+      gameState.currentIndex = 0;
+      gameState.correctCount = 0;
+      gameState.totalAttempts = 0;
+      gameState.locked = false;
+
+      // Always pick up to 8 shuffled challenges (or all if teacher added more/fewer)
+      gameState.deck = shuffleArray(appData.questions).slice(0, Math.min(8, appData.questions.length));
+      if (appData.questions.length > 8) {
+        gameState.deck = shuffleArray(appData.questions);
+      }
+
+      renderHearts(false);
+      updateHUD();
+      sfx.startMusic();
+      renderCurrentChallenge();
+    }
+
+    function renderCurrentChallenge() {
+      const feedback = document.getElementById('feedbackBar');
+      feedback.classList.add('hidden');
+      gameState.locked = false;
+
+      const q = gameState.deck[gameState.currentIndex];
+      if (!q) {
+        finishMission(true);
+        return;
+      }
+
+      updateHUD();
+
+      const typeBadge = document.getElementById('challengeTypeBadge');
+      const topicBadge = document.getElementById('challengeTopicBadge');
+      topicBadge.textContent = q.topic || 'Simple Past';
+
+      if (q.type === 'mcq') {
+        typeBadge.textContent = 'Multiple Choice';
+        renderMCQ(q);
+      } else if (q.type === 'flashcard') {
+        typeBadge.textContent = 'Interactive Flip Flashcard';
+        renderFlashcard(q);
+      } else if (q.type === 'matching') {
+        typeBadge.textContent = '3-Pair Matching';
+        renderMatching(q);
+      } else {
+        typeBadge.textContent = 'Multiple Choice';
+        renderMCQ(q);
+      }
+    }
+
+    function renderMCQ(q) {
+      const body = document.getElementById('challengeBody');
+      const letters = ['A', 'B', 'C', 'D'];
+      body.innerHTML = `
+        <div class="bg-slate-950/65 border border-cyan-400/30 rounded-2xl p-4 sm:p-5">
+          <p class="font-display font-bold text-lg sm:text-2xl text-white leading-snug">${escapeHtml(q.prompt)}</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="mcqGrid">
+          ${q.options.map((opt, idx) => `
+            <button data-idx="${idx}" class="btn-sci text-left bg-slate-800/95 hover:bg-indigo-900/90 border-2 border-indigo-400/40 rounded-2xl px-4 py-3.5 text-sm sm:text-base font-extrabold text-white flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-cyan-500/25 border border-cyan-400/45 text-cyan-200 flex items-center justify-center font-display font-bold shrink-0">${letters[idx] || idx + 1}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      body.querySelectorAll('#mcqGrid button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (gameState.locked) return;
+          const chosen = Number(btn.dataset.idx);
+          const isCorrect = chosen === q.answerIndex;
+          gameState.locked = true;
+          gameState.totalAttempts++;
+
+          body.querySelectorAll('#mcqGrid button').forEach((b, i) => {
+            b.disabled = true;
+            if (i === q.answerIndex) {
+              b.classList.remove('bg-slate-800/95', 'border-indigo-400/40');
+              b.classList.add('bg-emerald-600', 'border-emerald-300');
+            } else if (i === chosen && !isCorrect) {
+              b.classList.remove('bg-slate-800/95', 'border-indigo-400/40');
+              b.classList.add('bg-rose-600', 'border-rose-300');
+            }
+          });
+
+          handleAnswerResult(isCorrect, q.explanation);
+        });
+      });
+    }
+
+    function renderFlashcard(q) {
+      const body = document.getElementById('challengeBody');
+      body.innerHTML = `
+        <div class="flip-perspective w-full max-w-2xl mx-auto">
+          <div id="flashInner" class="flip-inner cursor-pointer" title="Click to flip card">
+            <!-- Front -->
+            <div class="flip-face rounded-2xl bg-gradient-to-br from-indigo-900 to-slate-900 border-2 border-cyan-400/55 p-5 flex flex-col items-center justify-center text-center gap-2 shadow-xl">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Tap Card to Flip for Hint / Answer</span>
+              <p class="font-display font-bold text-lg sm:text-2xl text-white">${escapeHtml(q.prompt)}</p>
+              <span class="text-xs font-bold text-amber-200/90 mt-1">💡 ${escapeHtml(q.hint || 'Tap to reveal the grammar rule')}</span>
+            </div>
+            <!-- Back -->
+            <div class="flip-face flip-back rounded-2xl bg-gradient-to-br from-emerald-900 to-slate-900 border-2 border-emerald-400/70 p-5 flex flex-col items-center justify-center text-center gap-2 shadow-xl">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Answer Revealed</span>
+              <div class="font-display font-bold text-3xl text-amber-300">${escapeHtml(q.backAnswer)}</div>
+              <p class="text-xs sm:text-sm font-bold text-slate-100 max-w-lg">${escapeHtml(q.backRule || q.explanation || '')}</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-1">
+          <button id="btnFlipCard" class="btn-sci btn-slate text-white font-bold text-sm px-4 py-2.5 rounded-xl border border-slate-400/40">
+            🔄 Flip Card
+          </button>
+          ${(q.options || ['was', 'were']).map((opt, idx) => `
+            <button data-fidx="${idx}" class="btn-sci btn-cyan text-white font-display font-bold text-base px-7 py-2.5 rounded-xl border border-cyan-200/50">
+              ${escapeHtml(opt)}
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      const inner = document.getElementById('flashInner');
+      const flip = () => {
+        sfx.sfxFlip();
+        inner.classList.toggle('is-flipped');
+      };
+      inner.addEventListener('click', flip);
+      document.getElementById('btnFlipCard').addEventListener('click', flip);
+
+      body.querySelectorAll('button[data-fidx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (gameState.locked) return;
+          gameState.locked = true;
+          gameState.totalAttempts++;
+          const chosen = Number(btn.dataset.fidx);
+          const isCorrect = chosen === q.answerIndex;
+          inner.classList.add('is-flipped');
+          body.querySelectorAll('button[data-fidx]').forEach(b => b.disabled = true);
+          handleAnswerResult(isCorrect, q.backRule || q.explanation || '');
+        });
+      });
+    }
+
+    function renderMatching(q) {
+      gameState.matchSelectedLeft = null;
+      gameState.matchSelectedRight = null;
+      gameState.matchSolvedPairs = new Set();
+
+      const leftItems = shuffleArray(q.pairs.map((p, idx) => ({ id: idx, text: p.left })));
+      const rightItems = shuffleArray(q.pairs.map((p, idx) => ({ id: idx, text: p.right })));
+
+      const body = document.getElementById('challengeBody');
+      body.innerHTML = `
+        <div class="bg-slate-950/65 border border-cyan-400/30 rounded-2xl p-3.5 sm:p-4 text-center">
+          <p class="font-display font-bold text-base sm:text-xl text-white">${escapeHtml(q.prompt)}</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 sm:gap-5 max-w-2xl w-full mx-auto">
+          <div class="flex flex-col gap-2.5" id="matchLeftCol">
+            ${leftItems.map(item => `
+              <button data-side="left" data-id="${item.id}" class="btn-sci bg-indigo-950/90 hover:bg-indigo-900 border-2 border-indigo-400/45 rounded-2xl py-3 px-3 text-sm sm:text-base font-extrabold text-white text-center">
+                ${escapeHtml(item.text)}
+              </button>
+            `).join('')}
+          </div>
+          <div class="flex flex-col gap-2.5" id="matchRightCol">
+            ${rightItems.map(item => `
+              <button data-side="right" data-id="${item.id}" class="btn-sci bg-slate-800/95 hover:bg-slate-700 border-2 border-cyan-400/45 rounded-2xl py-3 px-3 text-sm sm:text-base font-extrabold text-cyan-200 text-center">
+                ${escapeHtml(item.text)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      const checkPair = () => {
+        if (!gameState.matchSelectedLeft || !gameState.matchSelectedRight) return;
+        const lBtn = gameState.matchSelectedLeft;
+        const rBtn = gameState.matchSelectedRight;
+        const match = lBtn.dataset.id === rBtn.dataset.id;
+
+        if (match) {
+          sfx.sfxMatch();
+          gameState.matchSolvedPairs.add(lBtn.dataset.id);
+          [lBtn, rBtn].forEach(b => {
+            b.disabled = true;
+            b.className = 'match-success bg-emerald-600/90 border-2 border-emerald-300 rounded-2xl py-3 px-3 text-sm sm:text-base font-extrabold text-white text-center';
+          });
+          gameState.matchSelectedLeft = null;
+          gameState.matchSelectedRight = null;
+
+          if (gameState.matchSolvedPairs.size === q.pairs.length) {
+            gameState.locked = true;
+            gameState.totalAttempts++;
+            handleAnswerResult(true, q.explanation);
+          }
+        } else {
+          sfx.sfxHit();
+          triggerHitAnimation();
+          gameState.hearts = Math.max(0, gameState.hearts - 1);
+          gameState.totalAttempts++;
+          renderHearts(true);
+          [lBtn, rBtn].forEach(b => b.classList.add('border-rose-400', 'bg-rose-700/70'));
+          setTimeout(() => {
+            [lBtn, rBtn].forEach(b => b.classList.remove('border-rose-400', 'bg-rose-700/70', 'ring-4', 'ring-amber-300'));
+          }, 420);
+          gameState.matchSelectedLeft = null;
+          gameState.matchSelectedRight = null;
+
+          if (gameState.hearts <= 0) {
+            gameState.locked = true;
+            setTimeout(() => finishMission(false), 600);
+          }
+        }
+      };
+
+      body.querySelectorAll('button[data-side]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (gameState.locked || btn.disabled) return;
+          sfx.sfxClick();
+          const side = btn.dataset.side;
+          if (side === 'left') {
+            if (gameState.matchSelectedLeft) gameState.matchSelectedLeft.classList.remove('ring-4', 'ring-amber-300');
+            gameState.matchSelectedLeft = btn;
+          } else {
+            if (gameState.matchSelectedRight) gameState.matchSelectedRight.classList.remove('ring-4', 'ring-amber-300');
+            gameState.matchSelectedRight = btn;
+          }
+          btn.classList.add('ring-4', 'ring-amber-300');
+          checkPair();
+        });
+      });
+    }
+
+    function handleAnswerResult(isCorrect, explanation) {
+      const feedback = document.getElementById('feedbackBar');
+      const icon = document.getElementById('feedbackIcon');
+      const title = document.getElementById('feedbackTitle');
+      const text = document.getElementById('feedbackText');
+      const nextBtn = document.getElementById('btnNextChallenge');
+
+      feedback.classList.remove('hidden');
+
+      if (isCorrect) {
+        gameState.correctCount++;
+        gameState.score += 100;
+        gameState.distance += 250;
+        sfx.sfxBoost();
+        triggerBoostAnimation();
+
+        feedback.className = 'rounded-2xl p-3 sm:p-4 border-2 border-emerald-400/70 bg-emerald-950/80 text-emerald-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3';
+        icon.textContent = '🚀';
+        title.textContent = 'Chrono Boost Activated! (+100 pts, +250m)';
+        text.textContent = explanation || 'Awesome job mastering Simple Past Tense!';
+        nextBtn.textContent = gameState.currentIndex >= gameState.deck.length - 1 ? 'Finish Mission 🏆' : 'Next Portal →';
+      } else {
+        gameState.hearts = Math.max(0, gameState.hearts - 1);
+        sfx.sfxHit();
+        triggerHitAnimation();
+        renderHearts(true);
+
+        feedback.className = 'rounded-2xl p-3 sm:p-4 border-2 border-rose-400/70 bg-rose-950/80 text-rose-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3';
+        icon.textContent = '⚠️';
+        title.textContent = gameState.hearts <= 0 ? 'Shields Down! (-1 Heart)' : 'Time Barrier Hit! (-1 Heart)';
+        text.textContent = explanation || 'Check the Lesson Notes to review Simple Past rules.';
+        nextBtn.textContent = gameState.hearts <= 0 ? 'See Results' : 'Next Portal →';
+      }
+
+      updateHUD();
+    }
+
+    function finishMission(won) {
+      gameState.ended = true;
+      sfx.stopMusic();
+      const modal = document.getElementById('endModal');
+      modal.classList.remove('hidden');
+
+      const acc = gameState.totalAttempts > 0 ? Math.round((gameState.correctCount / gameState.totalAttempts) * 100) : 0;
+      document.getElementById('endScore').textContent = gameState.score;
+      document.getElementById('endDistance').textContent = `${gameState.distance}m`;
+      document.getElementById('endAccuracy').textContent = `${acc}%`;
+
+      if (won) {
+        sfx.sfxVictory();
+        document.getElementById('endEmoji').textContent = '🏆';
+        document.getElementById('endTitle').textContent = 'Mission Accomplished!';
+        document.getElementById('endTitle').className = 'font-display font-bold text-3xl text-amber-300';
+        document.getElementById('endSubtitle').textContent = 'You powered through every time portal with Simple Past mastery!';
+        document.getElementById('btnRestartMission').textContent = '🔄 Play Again';
+      } else {
+        sfx.sfxFail();
+        document.getElementById('endEmoji').textContent = '💥';
+        document.getElementById('endTitle').textContent = 'Mission Failed';
+        document.getElementById('endTitle').className = 'font-display font-bold text-3xl text-rose-400';
+        document.getElementById('endSubtitle').textContent = 'You ran out of Energy Hearts. Review Lesson Notes and try again!';
+        document.getElementById('btnRestartMission').textContent = '🔄 Restart Mission';
+      }
+    }
+
+    /*************************************************************************
+     * 8. PHASE 3: TEACHER MODE EDITOR
+     *************************************************************************/
+    function openTeacherMode() {
+      sfx.sfxClick();
+      renderTeacherLessonEditor();
+      renderTeacherQuestionList();
+      document.getElementById('teacherModal').classList.remove('hidden');
+    }
+
+    function renderTeacherLessonEditor() {
+      const container = document.getElementById('teacherLessonEditor');
+      container.innerHTML = appData.lessons.map((card, i) => `
+        <div class="bg-slate-900/90 border border-cyan-400/35 rounded-2xl p-4 flex flex-col gap-3" data-lesson-idx="${i}">
+          <div class="font-display font-bold text-cyan-300 text-base">${escapeHtml(card.badge || `Card ${i + 1}`)}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex flex-col gap-1 text-xs font-bold text-slate-300">
+              Title
+              <input type="text" class="t-l-title bg-slate-950 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm" value="${escapeAttr(card.title)}" />
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-bold text-slate-300">
+              Signals / Formula Bar
+              <input type="text" class="t-l-signals bg-slate-950 border border-slate-600 rounded-xl px-3 py-2 text-amber-200 text-sm" value="${escapeAttr(card.signals)}" />
+            </label>
+          </div>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-300">
+            Description
+            <textarea rows="2" class="t-l-summary bg-slate-950 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm">${escapeHtml(card.summary)}</textarea>
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-300">
+            Examples (one per line)
+            <textarea rows="3" class="t-l-examples bg-slate-950 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm">${escapeHtml((card.examples || []).join('\n'))}</textarea>
+          </label>
+        </div>
+      `).join('');
+    }
+
+    function renderTeacherQuestionList() {
+      document.getElementById('teacherQCount').textContent = appData.questions.length;
+      const list = document.getElementById('teacherQuestionList');
+      list.innerHTML = appData.questions.map((q, i) => `
+        <div class="bg-slate-900/90 border border-indigo-400/35 rounded-2xl p-4 flex flex-col gap-2.5" data-q-idx="${i}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-xs font-extrabold uppercase">
+              #${i + 1} · ${escapeHtml(q.type)}
+            </span>
+            <button data-del-q="${i}" class="text-xs font-bold text-rose-300 hover:text-rose-200 bg-rose-950/70 border border-rose-400/40 px-2.5 py-1 rounded-lg">
+              Delete
+            </button>
+          </div>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-300">
+            Prompt
+            <input type="text" class="t-q-prompt bg-slate-950 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm" value="${escapeAttr(q.prompt)}" />
+          </label>
+          ${q.type === 'mcq' ? `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${(q.options || []).map((opt, oi) => `
+                <input type="text" data-opt-idx="${oi}" class="t-q-opt bg-slate-950 border ${oi === q.answerIndex ? 'border-emerald-400' : 'border-slate-600'} rounded-xl px-2.5 py-1.5 text-white text-xs" value="${escapeAttr(opt)}" placeholder="Option ${oi + 1}" />
+              `).join('')}
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold text-emerald-300">
+              Correct Option (0-3):
+              <select class="t-q-ans bg-slate-950 border border-emerald-400/50 rounded-lg px-2 py-1 text-white text-xs">
+                ${(q.options || []).map((_, oi) => `<option value="${oi}" ${oi === q.answerIndex ? 'selected' : ''}>Option ${oi + 1}</option>`).join('')}
+              </select>
+            </label>
+          ` : `
+            <div class="text-[11px] font-bold text-cyan-200/80">
+              Interactive ${escapeHtml(q.type)} card — you can edit its prompt and explanation right here.
+            </div>
+          `}
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-300">
+            Feedback Explanation
+            <input type="text" class="t-q-exp bg-slate-950 border border-slate-600 rounded-xl px-3 py-1.5 text-slate-200 text-xs" value="${escapeAttr(q.explanation || q.backRule || '')}" />
+          </label>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('button[data-del-q]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.delQ);
+          if (appData.questions.length <= 1) return;
+          appData.questions.splice(idx, 1);
+          renderTeacherQuestionList();
+        });
+      });
+    }
+
+    function saveTeacherChanges() {
+      // Save lesson cards
+      document.querySelectorAll('[data-lesson-idx]').forEach(el => {
+        const i = Number(el.dataset.lessonIdx);
+        appData.lessons[i].title = el.querySelector('.t-l-title').value.trim() || appData.lessons[i].title;
+        appData.lessons[i].signals = el.querySelector('.t-l-signals').value.trim();
+        appData.lessons[i].summary = el.querySelector('.t-l-summary').value.trim();
+        appData.lessons[i].examples = el.querySelector('.t-l-examples').value
+          .split('\n')
+          .map(s => s.trim())
+          .filter(Boolean);
+      });
+
+      // Save questions
+      document.querySelectorAll('[data-q-idx]').forEach(el => {
+        const i = Number(el.dataset.qIdx);
+        const q = appData.questions[i];
+        if (!q) return;
+        q.prompt = el.querySelector('.t-q-prompt').value.trim() || q.prompt;
+        if (q.type === 'mcq') {
+          const optInputs = el.querySelectorAll('.t-q-opt');
+          q.options = Array.from(optInputs).map(inp => inp.value.trim() || '...');
+          const ansSel = el.querySelector('.t-q-ans');
+          q.answerIndex = ansSel ? Number(ansSel.value) : q.answerIndex;
+        }
+        const expVal = el.querySelector('.t-q-exp').value.trim();
+        q.explanation = expVal;
+        if (q.type === 'flashcard') q.backRule = expVal;
+      });
+
+      saveContent();
+      renderManualCard();
+      if (gameState.started && !gameState.ended) {
+        gameState.deck = shuffleArray(appData.questions).slice(0, Math.max(8, appData.questions.length));
+        if (gameState.currentIndex >= gameState.deck.length) gameState.currentIndex = 0;
+        renderCurrentChallenge();
+      }
+
+      sfx.sfxMatch();
+      const toast = document.getElementById('teacherToast');
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 1800);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/"/g, '&quot;');
+    }
+
+    /*************************************************************************
+     * 9. EVENT LISTENERS & INITIALIZATION
+     *************************************************************************/
+    document.getElementById('btnManualPrev').addEventListener('click', () => {
+      if (gameState.manualIndex > 0) {
+        sfx.sfxClick();
+        gameState.manualIndex--;
+        renderManualCard();
+      }
+    });
+    document.getElementById('btnManualNext').addEventListener('click', () => {
+      if (gameState.manualIndex < appData.lessons.length - 1) {
+        sfx.sfxClick();
+        gameState.manualIndex++;
+        renderManualCard();
+      }
+    });
+    document.getElementById('btnLaunchMission').addEventListener('click', () => {
+      if (!gameState.started || gameState.ended) {
+        startMission();
+      } else {
+        sfx.sfxClick();
+        document.getElementById('manualModal').classList.add('hidden');
+      }
+    });
+    document.getElementById('btnCloseManual').addEventListener('click', () => {
+      sfx.sfxClick();
+      document.getElementById('manualModal').classList.add('hidden');
+    });
+    document.getElementById('btnLessonNotes').addEventListener('click', () => {
+      sfx.sfxClick();
+      openManual(gameState.started && !gameState.ended);
+    });
+    document.getElementById('btnAudioToggle').addEventListener('click', () => {
+      const on = sfx.toggle();
+      document.getElementById('audioIcon').textContent = on ? '🔊' : '🔇';
+      document.getElementById('audioLabel').textContent = on ? 'Audio On' : 'Audio Off';
+      if (on) sfx.sfxClick();
+    });
+    document.getElementById('btnNextChallenge').addEventListener('click', () => {
+      sfx.sfxClick();
+      if (gameState.hearts <= 0) {
+        finishMission(false);
+        return;
+      }
+      gameState.currentIndex++;
+      if (gameState.currentIndex >= gameState.deck.length) {
+        finishMission(true);
+      } else {
+        renderCurrentChallenge();
+      }
+    });
+    document.getElementById('btnRestartMission').addEventListener('click', startMission);
+    document.getElementById('btnReviewNotesEnd').addEventListener('click', () => {
+      document.getElementById('endModal').classList.add('hidden');
+      openManual(false);
+    });
+
+    // Teacher Mode Controls
+    document.getElementById('btnTeacherMode').addEventListener('click', openTeacherMode);
+    document.getElementById('btnCloseTeacher').addEventListener('click', () => {
+      sfx.sfxClick();
+      document.getElementById('teacherModal').classList.add('hidden');
+    });
+    document.getElementById('tabLessonCards').addEventListener('click', () => {
+      document.getElementById('teacherLessonEditor').classList.remove('hidden');
+      document.getElementById('teacherQuizEditor').classList.add('hidden');
+      document.getElementById('tabLessonCards').className = 'px-4 py-2 rounded-t-xl font-bold text-sm bg-cyan-500/20 text-cyan-300 border-b-2 border-cyan-400';
+      document.getElementById('tabQuizQuestions').className = 'px-4 py-2 rounded-t-xl font-bold text-sm text-slate-400 hover:text-white border-b-2 border-transparent';
+    });
+    document.getElementById('tabQuizQuestions').addEventListener('click', () => {
+      document.getElementById('teacherLessonEditor').classList.add('hidden');
+      document.getElementById('teacherQuizEditor').classList.remove('hidden');
+      document.getElementById('tabQuizQuestions').className = 'px-4 py-2 rounded-t-xl font-bold text-sm bg-cyan-500/20 text-cyan-300 border-b-2 border-cyan-400';
+      document.getElementById('tabLessonCards').className = 'px-4 py-2 rounded-t-xl font-bold text-sm text-slate-400 hover:text-white border-b-2 border-transparent';
+    });
+    document.getElementById('btnAddQuestion').addEventListener('click', () => {
+      appData.questions.push({
+        id: 'q' + Date.now(),
+        type: 'mcq',
+        topic: 'Simple Past',
+        prompt: 'New question: Last week, we _____ a great time!',
+        options: ['have', 'has', 'had', 'having'],
+        answerIndex: 2,
+        explanation: 'Use V2 ("had") for positive Simple Past sentences.'
+      });
+      renderTeacherQuestionList();
+      sfx.sfxClick();
+    });
+    document.getElementById('btnSaveTeacher').addEventListener('click', saveTeacherChanges);
+    document.getElementById('btnResetDefaults').addEventListener('click', () => {
+      appData.lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+      appData.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      saveContent();
+      renderTeacherLessonEditor();
+      renderTeacherQuestionList();
+      renderManualCard();
+      sfx.sfxClick();
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+      renderHearts(false);
+      updateHUD();
+      openManual(false);
+      animate();
+    };
+  </script>
+</body>
+</html>
